@@ -1,6 +1,6 @@
 {
-  "name": "قارئ QR للموظفين Out Sources",
-  "short_name": "قارئ QR",
+  "name": "QuickCheck",
+  "short_name": "QuickCheck",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
