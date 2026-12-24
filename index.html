@@ -223,8 +223,11 @@
 </div>
 
 <script>
-  const API_URL =
-    'https://script.google.com/macros/s/AKfycbxhkdZTRQ-Kge2RKAuiRjx4ccDuPGnALKq6J8ERfc5JAshIa-QIIGx77M7DAxFvUba2/exec';
+const province = new URLSearchParams(window.location.search).get('province');
+
+const API_URL = province === 'dhiqar'
+  ? 'https://script.google.com/macros/s/AKfycbzjdfecOaduuAsawdSBzkwAZbnkd3Z7bDxRgkBASd4pO83B1Weh0YKyyoU-Sd89LMAX/exec'
+  : 'https://script.google.com/macros/s/AKfycbxhkdZTRQ-Kge2RKAuiRjx4ccDuPGnALKq6J8ERfc5JAshIa-QIIGx77M7DAxFvUba2/exec';
 
   let scanner = null;
   let processing = false;
