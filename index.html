@@ -336,23 +336,13 @@ const API_URL = province === 'dhiqar'
     window[callbackName] = function(result) {
       cleanup();
 
-      if (result && result.ok) {
-  const employeeName =
-    result.employeeName || result.name || '-';
-
-  const employeeId =
-    result.employeeId || result.employeeID || '-';
-
-  const jobTitle =
-    result.jobTitle || result.job_title || '-';
-
+if (result && result.ok) {
   const message =
     (result.duplicate
       ? 'Attendance already recorded'
       : 'تم تسجيل الحضور') +
-    '\nEmployee name: ' + employeeName +
-    '\nEmployee ID: ' + employeeId +
-    '\nJob Title: ' + jobTitle +
+    '\nEmployee name: ' + result.name +
+    '\nEmployee ID: ' + result.employeeID +
     '\nArrival time: ' + formatArrivalTime12(result.arrivalTime) +
     '\nStatus: ' + result.status;
 
