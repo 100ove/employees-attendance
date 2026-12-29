@@ -328,37 +328,47 @@ const API_URL = province === 'dhiqar'
       processing = false;
     }, 15000);
 
-    function cleanup() {
-      clearTimeout(timeout);
-      delete window[callbackName];
-      script.remove();
-    }
+    
+window[callbackName] = function(result) {
+  cleanup();
 
-    window[callbackName] = function(result) {
-      cleanup();
+  const duplicate =
+    result &&
+    (
+      result.duplicate === true ||
+      result.message === 'تم تسجيل حضور الموظف بالفعل اليوم'
+    );
 
-if (result && result.ok) {
-  const message =
-    (result.duplicate
-      ? 'Attendance already recorded'
-      : 'تم تسجيل الحضور') +
-    '\nEmployee name: ' + result.name +
-    '\nEmployee ID: ' + result.employeeID +
-    '\nArrival time: ' + formatArrivalTime12(result.arrivalTime) +
-    '\nStatus: ' + result.status;
+  if (result && (result.ok || duplicate)) {
+    const employeeName =
+      result.name || result.employeeName || '';
 
-  showStatus(
-    result.duplicate ? 'waiting' : 'success',
-    message
-  );
-} else {
-        showStatus(
-          'error',
-          result && result.message
-            ? result.message
-            : 'Unable to record attendance'
-        );
-      }
+    const message =
+      (duplicate
+        ? 'Attendance already recorded'
+        : 'تم تسجيل الحضور') +
+      '\nEmployee name: ' + employeeName +
+      '\nEmployee ID: ' + result.employeeID +
+      '\nArrival time: ' +
+      (result.arrivalTime
+        ? formatArrivalTime12(result.arrivalTime)
+        : '-') +
+      '\nStatus: ' + (result.status || '-');
+
+    showStatus(
+      duplicate ? 'waiting' : 'success',
+      message
+    );
+
+  } else {
+    showStatus(
+      'error',
+      result && result.message
+        ? result.message
+        : 'Unable to record attendance'
+    );
+  }
+};
 
       setTimeout(function() {
         processing = false;
