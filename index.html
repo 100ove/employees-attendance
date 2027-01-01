@@ -186,6 +186,75 @@
       outline-offset: 3px;
     }
 
+
+    /* Baghdad leave registration - additive styles only */
+    .leave-open-button {
+      background: linear-gradient(110deg, #0f766e, #0d9488);
+      box-shadow: 0 9px 20px rgba(15, 118, 110, .18);
+    }
+
+    .leave-panel {
+      margin-top: 18px;
+      padding: 18px;
+      border: 1px solid #dbe7ee;
+      border-radius: 18px;
+      background: #f8fafc;
+      text-align: right;
+    }
+
+    .leave-panel[hidden] { display: none; }
+
+    .leave-panel h3 {
+      margin: 0 0 14px;
+      color: var(--navy);
+      font-size: 18px;
+    }
+
+    .leave-panel label {
+      display: block;
+      margin: 12px 0 6px;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .leave-panel select,
+    .leave-panel input {
+      width: 100%;
+      min-height: 48px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 11px;
+      background: #fff;
+      color: #1e293b;
+      font: inherit;
+    }
+
+    .leave-panel .leave-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .leave-panel .leave-actions button {
+      flex: 1;
+      min-height: 48px;
+      margin-top: 16px;
+      padding: 10px;
+      font-size: 15px;
+    }
+
+    .leave-panel .leave-cancel {
+      background: #64748b;
+      box-shadow: none;
+    }
+
+    .leave-panel .leave-message {
+      margin-top: 12px;
+      line-height: 1.8;
+      font-size: 14px;
+      overflow-wrap: anywhere;
+    }
+
     @media (max-width: 480px) {
       body { padding: 12px; }
       .container {
@@ -219,6 +288,30 @@
   <button id="startButton" onclick="startScanner()">
     Start Camera
   </button>
+
+  <button id="leaveOpenButton" class="leave-open-button" type="button" onclick="openLeavePanel()" hidden>
+    تسجيل إجازة
+  </button>
+
+  <section id="leavePanel" class="leave-panel" dir="rtl" hidden>
+    <h3>تسجيل إجازة موظف</h3>
+    <label for="leaveEmployee">الموظف</label>
+    <select id="leaveEmployee">
+      <option value="">جارٍ تحميل الموظفين...</option>
+    </select>
+
+    <label for="leaveStartDate">تاريخ بداية الإجازة</label>
+    <input id="leaveStartDate" type="date">
+
+    <label for="leaveEndDate">تاريخ نهاية الإجازة</label>
+    <input id="leaveEndDate" type="date">
+
+    <div class="leave-actions">
+      <button id="leaveSubmitButton" type="button" onclick="submitEmployeeLeave()">تأكيد الإجازة</button>
+      <button class="leave-cancel" type="button" onclick="closeLeavePanel()">إلغاء</button>
+    </div>
+    <div id="leaveMessage" class="leave-message" role="status" aria-live="polite"></div>
+  </section>
 
 </div>
 
@@ -391,6 +484,128 @@ const API_URL = province === 'dhiqar'
 
     document.body.appendChild(script);
   }
+
+  // Baghdad-only leave registration. Existing QR scan flow remains unchanged.
+  const isBaghdad = !province || province === 'baghdad';
+  const leaveOpenButton = document.getElementById('leaveOpenButton');
+  if (isBaghdad && leaveOpenButton) {
+    leaveOpenButton.hidden = false;
+  }
+
+  let leaveEmployeesLoaded = false;
+  let leaveRequestInProgress = false;
+
+  function leaveJsonp(action, params, onResult, onError) {
+    const callbackName = 'leaveCallback_' + Date.now() + '_' +
+      Math.floor(Math.random() * 100000);
+    const script = document.createElement('script');
+    const query = new URLSearchParams({ action, ...params, callback: callbackName });
+    const timeout = setTimeout(function () {
+      cleanup();
+      onError('انتهت مهلة الاتصال. حاول مرة أخرى.');
+    }, 15000);
+
+    function cleanup() {
+      clearTimeout(timeout);
+      delete window[callbackName];
+      script.remove();
+    }
+
+    window[callbackName] = function (result) {
+      cleanup();
+      onResult(result);
+    };
+
+    script.onerror = function () {
+      cleanup();
+      onError('تعذر الاتصال بخدمة الإجازات.');
+    };
+
+    script.src = API_URL + '?' + query.toString();
+    document.body.appendChild(script);
+  }
+
+  function openLeavePanel() {
+    const panel = document.getElementById('leavePanel');
+    panel.hidden = false;
+    document.getElementById('leaveMessage').textContent = '';
+    if (!leaveEmployeesLoaded) loadLeaveEmployees();
+  }
+
+  function closeLeavePanel() {
+    document.getElementById('leavePanel').hidden = true;
+  }
+
+  function loadLeaveEmployees() {
+    const select = document.getElementById('leaveEmployee');
+    select.innerHTML = '<option value="">جارٍ تحميل الموظفين...</option>';
+
+    leaveJsonp('employees', {}, function (result) {
+      if (!result || result.ok !== true || !Array.isArray(result.employees)) {
+        select.innerHTML = '<option value="">تعذر تحميل الموظفين</option>';
+        document.getElementById('leaveMessage').textContent =
+          result && result.message ? result.message : 'تعذر جلب قائمة الموظفين.';
+        return;
+      }
+
+      select.innerHTML = '<option value="">اختر الموظف</option>';
+      result.employees.forEach(function (employee) {
+        const option = document.createElement('option');
+        option.value = employee.id;
+        option.textContent = employee.name + ' (' + employee.id + ')';
+        select.appendChild(option);
+      });
+      leaveEmployeesLoaded = true;
+    }, function (message) {
+      select.innerHTML = '<option value="">تعذر تحميل الموظفين</option>';
+      document.getElementById('leaveMessage').textContent = message;
+    });
+  }
+
+  function submitEmployeeLeave() {
+    if (leaveRequestInProgress) return;
+
+    const employeeID = document.getElementById('leaveEmployee').value;
+    const startDate = document.getElementById('leaveStartDate').value;
+    const endDate = document.getElementById('leaveEndDate').value;
+    const message = document.getElementById('leaveMessage');
+    const submitButton = document.getElementById('leaveSubmitButton');
+
+    if (!employeeID || !startDate || !endDate) {
+      message.textContent = 'يرجى اختيار الموظف وتحديد تاريخ البداية والنهاية.';
+      return;
+    }
+
+    if (endDate < startDate) {
+      message.textContent = 'تاريخ نهاية الإجازة يجب ألا يسبق تاريخ بدايتها.';
+      return;
+    }
+
+    leaveRequestInProgress = true;
+    submitButton.disabled = true;
+    message.textContent = 'جارٍ تسجيل الإجازة...';
+
+    leaveJsonp('leave', { employeeID, startDate, endDate }, function (result) {
+      leaveRequestInProgress = false;
+      submitButton.disabled = false;
+
+      if (result && result.ok === true) {
+        message.textContent = result.message || 'تم تسجيل الإجازة بنجاح.';
+        document.getElementById('leaveEmployee').value = '';
+        document.getElementById('leaveStartDate').value = '';
+        document.getElementById('leaveEndDate').value = '';
+      } else {
+        message.textContent = result && result.message
+          ? result.message
+          : 'لم يتم تسجيل الإجازة.';
+      }
+    }, function (errorMessage) {
+      leaveRequestInProgress = false;
+      submitButton.disabled = false;
+      message.textContent = errorMessage;
+    });
+  }
+
 </script>
 
 <script>
