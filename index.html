@@ -1,312 +1,133 @@
-
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#142b4a">
+  <meta name="theme-color" content="#f7faf7">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="QuickCheck">
+  <meta name="apple-mobile-web-app-title" content="Agile Attendance">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./app-icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/100ove/employees-attendance/main/watermarked_img_6493403581545221552%20%282%29.webp">
-  <title>QuickCheck</title>
-
+  <title>Agile | Consumer Services</title>
   <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
-
   <style>
     :root {
       color-scheme: light;
-      --navy: #142b4a;
-      --blue: #2457a7;
-      --teal: #0f766e;
-      --muted: #64748b;
-      --line: #e2e8f0;
+      --agile-green: #35b52a;
+      --agile-deep: #08743a;
+      --agile-dark: #092b22;
+      --agile-soft: #eef7ef;
+      --text-muted: #66766c;
+      --border: #dce9de;
     }
-
     * { box-sizing: border-box; }
-
+    html { min-height: 100%; background: #f7faf7; }
     body {
       min-height: 100vh;
       margin: 0;
-      padding: clamp(14px, 4vw, 34px);
-      font-family: Tahoma, Arial, sans-serif;
-      color: #1e293b;
-      background:
-        radial-gradient(ellipse at 12% 8%, rgba(20, 184, 166, .12), transparent 34%),
-        radial-gradient(ellipse at 92% 90%, rgba(37, 99, 235, .12), transparent 36%),
-        #f3f6fb;
-    }
-
-    .container {
-      position: relative;
-      width: 100%;
-      max-width: 520px;
-      margin: clamp(12px, 4vh, 42px) auto;
-      padding: clamp(22px, 5vw, 34px);
-      overflow: hidden;
-      background: rgba(255, 255, 255, .97);
-      border: 1px solid rgba(226, 232, 240, .95);
-      border-top: 5px solid var(--blue);
-      border-radius: 26px;
-      box-shadow: 0 22px 60px rgba(15, 35, 65, .10), 0 3px 10px rgba(15, 35, 65, .04);
-    }
-
-    .container::before {
-      content: "";
-      position: absolute;
-      top: -78px;
-      left: -62px;
-      width: 190px;
-      height: 190px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(20, 184, 166, .10), rgba(37, 99, 235, .04));
-      pointer-events: none;
-    }
-
-
-    .company-logo {
-      display: block;
-      width: min(190px, 55%);
-      max-height: 150px;
-      object-fit: contain;
-      margin: 0 auto 18px;
-      border-radius: 14px;
-    }
-
-    h2 {
-      position: relative;
-      margin: 0 0 26px;
-      color: var(--navy);
-      text-align: center;
-      font-size: clamp(22px, 5vw, 27px);
-      font-weight: 800;
-      letter-spacing: -.5px;
-      line-height: 1.6;
-    }
-
-    .department {
-      margin: -18px 0 24px;
-      color: var(--teal);
-      text-align: center;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: .4px;
-    }
-
-    h2::after {
-      content: "";
-      display: block;
-      width: 58px;
-      height: 4px;
-      margin: 10px auto 0;
-      border-radius: 99px;
-      background: linear-gradient(90deg, #14b8a6, #2563eb);
-    }
-
-    #reader {
-      width: 100%;
-      min-height: 245px;
-      padding: 10px;
-      overflow: hidden;
-      border: 1px solid #e2eaf3;
-      border-radius: 20px;
-      background: linear-gradient(145deg, #f8fafc, #f1f5f9);
-    }
-
-    #reader video {
-      max-width: 100%;
-      border-radius: 14px;
-    }
-
-    #reader img {
-      border-radius: 10px;
-    }
-
-    button {
-      width: 100%;
-      min-height: 54px;
-      margin-top: 18px;
-      padding: 15px 20px;
-      border: 0;
-      border-radius: 15px;
-      background: linear-gradient(110deg, #1e40af, #176b78);
-      box-shadow: 0 9px 20px rgba(30, 64, 175, .19);
-      color: #fff;
-      font-family: inherit;
-      font-size: 17px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
-    }
-
-    button:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 13px 25px rgba(30, 64, 175, .24);
-      filter: brightness(1.04);
-    }
-
-    button:active:not(:disabled) { transform: translateY(0); }
-    button:disabled { opacity: .65; cursor: wait; }
-
-    .status {
-      margin-top: 18px;
-      padding: 17px 18px;
-      border: 1px solid transparent;
-      border-radius: 16px;
-      text-align: center;
-      line-height: 1.9;
-      font-size: 15px;
-      font-weight: 600;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-
-    .waiting {
-      background: #f1f5f9;
-      border-color: #e2e8f0;
-      color: #475569;
-    }
-
-    .success {
-      background: #ecfdf5;
-      border-color: #a7f3d0;
-      color: #047857;
-    }
-
-    .error {
-      background: #fff1f2;
-      border-color: #fecdd3;
-      color: #be123c;
-    }
-
-    button:focus-visible {
-      outline: 3px solid rgba(20, 184, 166, .35);
-      outline-offset: 3px;
-    }
-
-
-    /* Baghdad leave registration - additive styles only */
-    .leave-open-button {
-      background: linear-gradient(110deg, #0f766e, #0d9488);
-      box-shadow: 0 9px 20px rgba(15, 118, 110, .18);
-    }
-
-    .leave-panel {
-      margin-top: 18px;
-      padding: 18px;
-      border: 1px solid #dbe7ee;
-      border-radius: 18px;
-      background: #f8fafc;
-      text-align: right;
-    }
-
-    .leave-panel[hidden] { display: none; }
-
-    .leave-panel h3 {
-      margin: 0 0 14px;
-      color: var(--navy);
-      font-size: 18px;
-    }
-
-    .leave-panel label {
-      display: block;
-      margin: 12px 0 6px;
-      color: #334155;
-      font-size: 14px;
-      font-weight: 700;
-    }
-
-    .leave-panel select,
-    .leave-panel input {
-      width: 100%;
-      min-height: 48px;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 11px;
-      background: #fff;
-      color: #1e293b;
-      font: inherit;
-    }
-
-    .leave-panel .leave-actions {
+      padding: 24px 16px 30px;
       display: flex;
-      gap: 10px;
+      justify-content: center;
+      align-items: flex-start;
+      background:
+        radial-gradient(circle at 8% 0%, rgba(76,190,58,.10), transparent 28rem),
+        linear-gradient(180deg, #f7faf7 0%, #edf5ef 100%);
+      color: var(--agile-dark);
+      font-family: Inter, "Segoe UI", Arial, Tahoma, sans-serif;
     }
-
-    .leave-panel .leave-actions button {
-      flex: 1;
-      min-height: 48px;
-      margin-top: 16px;
-      padding: 10px;
-      font-size: 15px;
+    .app-shell {
+      width: min(100%, 470px);
+      min-height: min(850px, calc(100vh - 48px));
+      padding: 26px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(255,255,255,.97);
+      border: 1px solid #e3ece4;
+      border-radius: 28px;
+      box-shadow: 0 18px 48px rgba(17,65,35,.09);
     }
-
-    .leave-panel .leave-cancel {
-      background: #64748b;
-      box-shadow: none;
+    .brand {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 13px;
+      padding: 4px 0 19px;
+      border-bottom: 1px solid #e8efe9;
     }
-
-    .leave-panel .leave-message {
-      margin-top: 12px;
-      line-height: 1.8;
-      font-size: 14px;
-      overflow-wrap: anywhere;
+    .brand-mark { width: 54px; height: 54px; flex: 0 0 54px; }
+    .brand-name {
+      color: #071d18;
+      font-size: 43px;
+      line-height: 1;
+      font-weight: 750;
+      letter-spacing: -2px;
     }
-
-    @media (max-width: 480px) {
-      body { padding: 12px; }
-      .container {
-        margin: 12px auto;
-        padding: 20px 16px;
-        border-radius: 22px;
-      }
-      #reader { min-height: 220px; padding: 7px; }
-      .status { padding: 14px 12px; font-size: 14px; }
+    .brand-divider { width: 3px; height: 48px; background: var(--agile-deep); border-radius: 4px; }
+    .brand-department { display: flex; flex-direction: column; gap: 4px; }
+    .brand-department strong { font-size: 17px; font-weight: 700; color: #123d2b; }
+    .brand-department span { font-size: 11px; color: #607667; letter-spacing: .2px; }
+    .intro { width: 100%; text-align: center; padding: 22px 0 16px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 99px;
+      background: #edf7ee;
+      color: #26733a;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .7px;
+      text-transform: uppercase;
     }
-
-    @media (prefers-reduced-motion: reduce) {
-      button { transition: none; }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--agile-green); }
+    .intro h1 { margin: 12px 0 5px; font-size: clamp(21px, 5vw, 26px); line-height: 1.25; color: #123c2a; }
+    .intro p { margin: 0; color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+    .scanner-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 18px 16px 16px;
+      border: 1px solid var(--border);
+      border-radius: 23px;
+      background: linear-gradient(180deg, #fbfefb 0%, #f4faf5 100%);
     }
-  
-    /* Agile Baghdad scanner visual layer */
-    body {
-      min-height: 100vh;
-      margin: 0;
-      padding: 0;
-      background: #f4faf5;
-      font-family: Arial, Tahoma, sans-serif;
-      color: #092b22;
+    .scanner-label {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 13px;
+      color: #345642;
+      font-size: 12px;
+      font-weight: 700;
     }
-    .design-shell {
-      position: relative;
-      width: min(100%, 760px);
-      height: 100vh;
-      height: 100svh;
-      min-height: 620px;
-      margin: 0 auto;
+    .scanner-label span:last-child { color: #789080; font-weight: 500; }
+    .scan-frame {
+      width: min(100%, 292px);
+      aspect-ratio: 1 / 1;
+      padding: 8px;
+      border: 2px solid #b8dfbd;
+      border-radius: 20px;
+      background: #fff;
+      box-shadow: 0 5px 16px rgba(18,91,44,.07);
       overflow: hidden;
-      background: #eff8f1 url("https://raw.githubusercontent.com/100ove/employees-attendance/main/Agile%20QR%20Scanner%20Interface.png") center / 100% 100% no-repeat;
     }
     #reader {
-      position: absolute;
-      left: 31%;
-      top: 31.2%;
-      width: 38%;
-      height: auto;
-      aspect-ratio: 1 / 1;
+      width: 100%;
+      height: 100%;
       min-height: 0;
       padding: 0;
-      overflow: hidden;
       border: 0;
       border-radius: 12px;
-      background: #fff;
-      box-shadow: 0 0 0 5px rgba(255,255,255,.88);
-      z-index: 2;
+      overflow: hidden;
+      background: #f3f8f4;
     }
-    #reader > div,
-    #reader > div > div {
+    #reader > div, #reader > div > div {
       width: 100% !important;
       height: 100% !important;
       min-height: 0 !important;
@@ -315,190 +136,194 @@
       overflow: hidden !important;
     }
     #reader video {
-      position: absolute !important;
-      inset: 0 !important;
       display: block;
       width: 100% !important;
       height: 100% !important;
       max-width: none !important;
       max-height: none !important;
       object-fit: cover !important;
-      border-radius: 10px;
+      border-radius: 12px;
     }
-    #reader video {
-      width: 100% !important;
-      height: 100% !important;
-      object-fit: cover;
-      border-radius: 4px;
-    }
-    #reader img { display: none; }
-    #status {
-      position: absolute;
-      left: 21%;
-      top: 57.6%;
-      width: 58%;
-      max-height: 4.2%;
-      margin: 0;
-      padding: 5px 9px;
-      overflow: hidden;
-      border: 1px solid rgba(191, 225, 199, .8);
-      border-radius: 20px;
-      background: rgba(235, 248, 238, .97);
-      color: #123d2c;
-      text-align: center;
-      font-size: clamp(9px, 2.1vw, 13px);
-      line-height: 1.3;
-      z-index: 3;
-    }
+    #reader img { display: none !important; }
     #startButton {
-      position: absolute;
-      left: 40%;
-      top: 27.5%;
-      width: 20%;
-      min-height: 3.4%;
-      margin: 0;
-      padding: 5px 8px;
-      border: 1px solid rgba(11, 112, 48, .18);
-      border-radius: 24px;
-      background: rgba(13, 119, 51, .96);
-      box-shadow: 0 3px 9px rgba(8, 75, 35, .16);
-      color: #fff;
-      font-size: clamp(9px, 2vw, 13px);
-      line-height: 1.2;
-      z-index: 4;
-    }
-    #leaveOpenButton {
-      position: absolute;
-      left: 20%;
-      top: 70.1%;
-      width: 60%;
-      height: 8.5%;
-      min-height: 0;
-      margin: 0;
-      padding: 0;
+      width: min(100%, 292px);
+      min-height: 50px;
+      margin: 16px 0 0;
+      padding: 12px 18px;
       border: 0;
-      border-radius: 40px;
-      background: transparent;
-      box-shadow: none;
-      color: transparent;
-      font-size: 1px;
-      z-index: 5;
+      border-radius: 14px;
+      background: linear-gradient(110deg, #35b52a, #08743a);
+      box-shadow: 0 7px 17px rgba(21,123,49,.18);
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
       cursor: pointer;
     }
-    #leaveOpenButton:focus-visible {
-      outline: 3px solid #138a3d;
+    button:disabled { opacity: .65; cursor: wait; }
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(53,181,42,.25);
       outline-offset: 2px;
     }
+    .status {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      text-align: center;
+      line-height: 1.65;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .waiting { background: #f2f6f2; border-color: #e2eae3; color: #53665a; }
+    .success { background: #edf8ee; border-color: #c7e7cb; color: #176b35; }
+    .error { background: #fff1f0; border-color: #f3ceca; color: #a43c32; }
+    .leave-open-button {
+      width: 100%;
+      min-height: 52px;
+      margin: 15px 0 0;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      border: 1px solid #b9ddbd;
+      border-radius: 15px;
+      background: #fff;
+      color: #176b35;
+      box-shadow: 0 4px 12px rgba(22,94,45,.06);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .leave-open-button svg { width: 21px; height: 21px; }
     .leave-panel {
-      position: absolute;
-      z-index: 10;
-      left: 8%;
-      top: 43%;
-      width: 84%;
-      margin: 0;
-      padding: clamp(14px, 3vw, 22px);
-      border: 1px solid #b7d8bf;
-      border-radius: 20px;
-      background: rgba(255,255,255,.98);
-      box-shadow: 0 12px 36px rgba(7, 57, 31, .22);
-      color: #123d2c;
+      width: 100%;
+      margin-top: 14px;
+      padding: 18px;
+      border: 1px solid #cfe3d1;
+      border-radius: 17px;
+      background: #f8fcf8;
       text-align: left;
       direction: ltr;
     }
     .leave-panel[hidden] { display: none; }
-    .leave-panel h3 {
-      margin: 0 0 14px;
-      color: #08752f;
-      font-size: clamp(16px, 3.5vw, 21px);
-      text-align: center;
-    }
-    .leave-panel label {
-      display: block;
-      margin: 12px 0 6px;
-      color: #174b31;
-      font-size: 13px;
-      font-weight: 700;
-    }
+    .leave-panel h3 { margin: 0 0 14px; color: #176b35; font-size: 18px; text-align: center; }
+    .leave-panel label { display: block; margin: 12px 0 6px; color: #315740; font-size: 13px; font-weight: 700; }
     .leave-panel select, .leave-panel input {
-      width: 100%;
-      min-height: 43px;
-      padding: 9px 11px;
-      border: 1px solid #c6ddcb;
-      border-radius: 10px;
-      background: #fff;
-      color: #153b2a;
-      font: inherit;
+      width: 100%; min-height: 44px; padding: 9px 11px;
+      border: 1px solid #cbdccb; border-radius: 10px; background: #fff;
+      color: #183c28; font: inherit; font-size: 14px;
     }
     .leave-panel .leave-actions { display: flex; gap: 10px; }
     .leave-panel .leave-actions button {
-      flex: 1;
-      min-height: 44px;
-      margin-top: 14px;
-      padding: 9px;
-      border-radius: 10px;
-      background: linear-gradient(110deg, #168b3d, #075d2c);
-      box-shadow: none;
-      color: #fff;
-      font-size: 14px;
+      flex: 1; min-height: 44px; margin-top: 14px; padding: 9px;
+      border: 0; border-radius: 10px; background: #16833d;
+      color: #fff; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
     }
-    .leave-panel .leave-cancel { background: #718078; }
-    .leave-panel .leave-message {
-      margin-top: 10px;
-      color: #174b31;
-      line-height: 1.6;
-      font-size: 13px;
-      overflow-wrap: anywhere;
+    .leave-panel .leave-actions .leave-cancel { background: #718078; }
+    .leave-panel .leave-message { margin-top: 10px; color: #315740; line-height: 1.6; font-size: 13px; overflow-wrap: anywhere; }
+    .footer {
+      width: 100%;
+      margin-top: auto;
+      padding-top: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      color: #758579;
+      font-size: 11px;
+      text-align: center;
     }
-    @media (max-width: 480px) {
-      .design-shell {
-        width: 100%;
-        height: 100vh;
-        height: 100svh;
-        min-height: 620px;
-      }
-      .leave-panel { top: 39%; }
+    .footer-mark { width: 8px; height: 8px; border-radius: 50%; background: var(--agile-green); }
+    @media (max-width: 420px) {
+      body { padding: 0; background: #f7faf7; }
+      .app-shell { min-height: 100svh; padding: 22px 17px 18px; border: 0; border-radius: 0; box-shadow: none; }
+      .brand { gap: 9px; }
+      .brand-mark { width: 45px; height: 45px; flex-basis: 45px; }
+      .brand-name { font-size: 36px; }
+      .brand-divider { height: 41px; }
+      .brand-department strong { font-size: 14px; }
+      .brand-department span { font-size: 9px; }
+      .intro { padding-top: 20px; }
+      .scanner-card { padding: 15px 12px 13px; }
+      .scan-frame { width: min(100%, 280px); }
     }
-
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
   </style>
 </head>
-
 <body>
-<main class="design-shell" aria-label="Agile Consumer Services QR attendance scanner">
-  <div id="reader"></div>
+  <main class="app-shell">
+    <header class="brand" aria-label="Agile Consumer Services">
+      <svg class="brand-mark" viewBox="0 0 64 64" role="img" aria-label="Agile logo">
+        <defs>
+          <linearGradient id="agileMark" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#75d51e"/>
+            <stop offset="1" stop-color="#159b36"/>
+          </linearGradient>
+        </defs>
+        <path d="M12 7 Q5 10 5 20 V44 Q5 56 17 59 L48 43 Q60 36 51 26 L23 7 Q17 3 12 7Z" fill="url(#agileMark)"/>
+        <path d="M22 20 Q18 18 18 25 V40 Q18 46 24 42 L42 32 Q47 29 42 26Z" fill="#fff"/>
+      </svg>
+      <div class="brand-name">Agile</div>
+      <div class="brand-divider"></div>
+      <div class="brand-department">
+        <strong>Consumer Services</strong>
+        <span>Connect · Support · Care</span>
+      </div>
+    </header>
 
-  <div id="status" class="status waiting" role="status" aria-live="polite">
-    Ready to scan employee QR code
-  </div>
+    <section class="intro">
+      <div class="eyebrow"><span class="eyebrow-dot"></span> EMPLOYEE SERVICES</div>
+      <h1>QR Attendance Scanner</h1>
+      <p>Scan your employee QR code to record attendance</p>
+    </section>
 
-  <button id="startButton" type="button" onclick="startScanner()">
-    Start Camera
-  </button>
+    <section class="scanner-card" aria-label="QR scanner">
+      <div class="scanner-label">
+        <span>QR CODE SCANNER</span>
+        <span>Camera access required</span>
+      </div>
+      <div class="scan-frame">
+        <div id="reader"></div>
+      </div>
+      <button id="startButton" type="button" onclick="startScanner()">Start Camera</button>
+      <div id="status" class="status waiting" role="status" aria-live="polite">
+        Ready to scan employee QR code
+      </div>
+    </section>
 
-  <button id="leaveOpenButton" type="button" aria-label="Add Leave"
-    onclick="openLeavePanel()" hidden>
-    Add Leave
-  </button>
+    <button id="leaveOpenButton" class="leave-open-button" type="button"
+      onclick="openLeavePanel()" aria-label="Add Leave" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="16" rx="2"/>
+        <path d="M16 3v4M8 3v4M3 10h18M12 14v3l2 1"/>
+        <circle cx="17" cy="17" r="4"/>
+      </svg>
+      <span>Add Leave</span>
+    </button>
 
-  <section id="leavePanel" class="leave-panel" hidden>
-    <h3>Employee Leave Registration</h3>
-    <label for="leaveEmployee">Employee</label>
-    <select id="leaveEmployee">
-      <option value="">Loading employees...</option>
-    </select>
+    <section id="leavePanel" class="leave-panel" hidden>
+      <h3>Employee Leave Registration</h3>
+      <label for="leaveEmployee">Employee</label>
+      <select id="leaveEmployee"><option value="">Loading employees...</option></select>
+      <label for="leaveStartDate">Leave Start Date</label>
+      <input id="leaveStartDate" type="date">
+      <label for="leaveEndDate">Leave End Date</label>
+      <input id="leaveEndDate" type="date">
+      <div class="leave-actions">
+        <button id="leaveSubmitButton" type="button" onclick="submitEmployeeLeave()">Submit Leave</button>
+        <button class="leave-cancel" type="button" onclick="closeLeavePanel()">Cancel</button>
+      </div>
+      <div id="leaveMessage" class="leave-message" role="status" aria-live="polite"></div>
+    </section>
 
-    <label for="leaveStartDate">Leave Start Date</label>
-    <input id="leaveStartDate" type="date">
-
-    <label for="leaveEndDate">Leave End Date</label>
-    <input id="leaveEndDate" type="date">
-
-    <div class="leave-actions">
-      <button id="leaveSubmitButton" type="button" onclick="submitEmployeeLeave()">Submit Leave</button>
-      <button class="leave-cancel" type="button" onclick="closeLeavePanel()">Cancel</button>
-    </div>
-    <div id="leaveMessage" class="leave-message" role="status" aria-live="polite"></div>
-  </section>
-</main>
+    <footer class="footer"><span class="footer-mark"></span> Agile · Consumer Services</footer>
+  </main>
 
 <script>
 const province = new URLSearchParams(window.location.search).get('province');
@@ -802,6 +627,7 @@ const API_URL = province === 'dhiqar'
     });
   }
 </script>
+
 
 </body>
 </html>
