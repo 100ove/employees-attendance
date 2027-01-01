@@ -269,31 +269,187 @@
     @media (prefers-reduced-motion: reduce) {
       button { transition: none; }
     }
+  
+    /* Agile Baghdad scanner visual layer */
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 0;
+      background: #f4faf5;
+      font-family: Arial, Tahoma, sans-serif;
+      color: #092b22;
+    }
+    .design-shell {
+      position: relative;
+      width: min(100%, 680px);
+      aspect-ratio: 2 / 3;
+      margin: 0 auto;
+      overflow: hidden;
+      background: #eff8f1 url("https://raw.githubusercontent.com/100ove/employees-attendance/main/Agile%20QR%20Scanner%20Interface.png") center / 100% 100% no-repeat;
+    }
+    #reader {
+      position: absolute;
+      left: 25%;
+      top: 30.5%;
+      width: 50%;
+      height: 27%;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      border-radius: 4px;
+      background: transparent;
+      z-index: 2;
+    }
+    #reader video {
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: cover;
+      border-radius: 4px;
+    }
+    #reader img { display: none; }
+    #status {
+      position: absolute;
+      left: 22%;
+      top: 57.8%;
+      width: 56%;
+      max-height: 5%;
+      margin: 0;
+      padding: 4px 8px;
+      overflow: hidden;
+      border: 0;
+      border-radius: 20px;
+      background: rgba(225, 245, 229, .94);
+      color: #123d2c;
+      text-align: center;
+      font-size: clamp(9px, 2.2vw, 14px);
+      line-height: 1.35;
+      z-index: 3;
+    }
+    #startButton {
+      position: absolute;
+      left: 22%;
+      top: 61.3%;
+      width: 56%;
+      min-height: 4.5%;
+      margin: 0;
+      padding: 4px 8px;
+      border: 0;
+      border-radius: 30px;
+      background: rgba(12, 112, 49, .94);
+      box-shadow: 0 3px 10px rgba(8, 75, 35, .16);
+      color: #fff;
+      font-size: clamp(11px, 2.6vw, 16px);
+      z-index: 4;
+    }
+    #leaveOpenButton {
+      position: absolute;
+      left: 20%;
+      top: 70.1%;
+      width: 60%;
+      height: 8.5%;
+      min-height: 0;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 40px;
+      background: transparent;
+      box-shadow: none;
+      color: transparent;
+      font-size: 1px;
+      z-index: 5;
+      cursor: pointer;
+    }
+    #leaveOpenButton:focus-visible {
+      outline: 3px solid #138a3d;
+      outline-offset: 2px;
+    }
+    .leave-panel {
+      position: absolute;
+      z-index: 10;
+      left: 8%;
+      top: 43%;
+      width: 84%;
+      margin: 0;
+      padding: clamp(14px, 3vw, 22px);
+      border: 1px solid #b7d8bf;
+      border-radius: 20px;
+      background: rgba(255,255,255,.98);
+      box-shadow: 0 12px 36px rgba(7, 57, 31, .22);
+      color: #123d2c;
+      text-align: left;
+      direction: ltr;
+    }
+    .leave-panel[hidden] { display: none; }
+    .leave-panel h3 {
+      margin: 0 0 14px;
+      color: #08752f;
+      font-size: clamp(16px, 3.5vw, 21px);
+      text-align: center;
+    }
+    .leave-panel label {
+      display: block;
+      margin: 12px 0 6px;
+      color: #174b31;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .leave-panel select, .leave-panel input {
+      width: 100%;
+      min-height: 43px;
+      padding: 9px 11px;
+      border: 1px solid #c6ddcb;
+      border-radius: 10px;
+      background: #fff;
+      color: #153b2a;
+      font: inherit;
+    }
+    .leave-panel .leave-actions { display: flex; gap: 10px; }
+    .leave-panel .leave-actions button {
+      flex: 1;
+      min-height: 44px;
+      margin-top: 14px;
+      padding: 9px;
+      border-radius: 10px;
+      background: linear-gradient(110deg, #168b3d, #075d2c);
+      box-shadow: none;
+      color: #fff;
+      font-size: 14px;
+    }
+    .leave-panel .leave-cancel { background: #718078; }
+    .leave-panel .leave-message {
+      margin-top: 10px;
+      color: #174b31;
+      line-height: 1.6;
+      font-size: 13px;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 480px) {
+      .design-shell { width: 100%; }
+      .leave-panel { top: 39%; }
+    }
+
   </style>
 </head>
 
 <body>
-<div class="container">
-
-  <img class="company-logo" src="https://raw.githubusercontent.com/100ove/employees-attendance/main/watermarked_img_6493403581545221552%20%282%29.webp" alt="Company logo">
-  <div class="department">Consumer Services</div>
-  <h2>QR Attendance Reader</h2>
-
+<main class="design-shell" aria-label="Agile Consumer Services QR attendance scanner">
   <div id="reader"></div>
 
-  <div id="status" class="status waiting">
-    Press Start Camera to begin
+  <div id="status" class="status waiting" role="status" aria-live="polite">
+    Ready to scan employee QR code
   </div>
 
-  <button id="startButton" onclick="startScanner()">
+  <button id="startButton" type="button" onclick="startScanner()">
     Start Camera
   </button>
 
-  <button id="leaveOpenButton" class="leave-open-button" type="button" onclick="openLeavePanel()" hidden>
+  <button id="leaveOpenButton" type="button" aria-label="Add Leave"
+    onclick="openLeavePanel()" hidden>
     Add Leave
   </button>
 
-  <section id="leavePanel" class="leave-panel" dir="rtl" hidden>
+  <section id="leavePanel" class="leave-panel" hidden>
     <h3>Employee Leave Registration</h3>
     <label for="leaveEmployee">Employee</label>
     <select id="leaveEmployee">
@@ -312,8 +468,7 @@
     </div>
     <div id="leaveMessage" class="leave-message" role="status" aria-live="polite"></div>
   </section>
-
-</div>
+</main>
 
 <script>
 const province = new URLSearchParams(window.location.search).get('province');
