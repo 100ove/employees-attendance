@@ -290,25 +290,25 @@
   </button>
 
   <button id="leaveOpenButton" class="leave-open-button" type="button" onclick="openLeavePanel()" hidden>
-    تسجيل إجازة
+    Add Leave
   </button>
 
   <section id="leavePanel" class="leave-panel" dir="rtl" hidden>
-    <h3>تسجيل إجازة موظف</h3>
-    <label for="leaveEmployee">الموظف</label>
+    <h3>Employee Leave Registration</h3>
+    <label for="leaveEmployee">Employee</label>
     <select id="leaveEmployee">
-      <option value="">جارٍ تحميل الموظفين...</option>
+      <option value="">Loading employees...</option>
     </select>
 
-    <label for="leaveStartDate">تاريخ بداية الإجازة</label>
+    <label for="leaveStartDate">Leave Start Date</label>
     <input id="leaveStartDate" type="date">
 
-    <label for="leaveEndDate">تاريخ نهاية الإجازة</label>
+    <label for="leaveEndDate">Leave End Date</label>
     <input id="leaveEndDate" type="date">
 
     <div class="leave-actions">
-      <button id="leaveSubmitButton" type="button" onclick="submitEmployeeLeave()">تأكيد الإجازة</button>
-      <button class="leave-cancel" type="button" onclick="closeLeavePanel()">إلغاء</button>
+      <button id="leaveSubmitButton" type="button" onclick="submitEmployeeLeave()">Submit Leave</button>
+      <button class="leave-cancel" type="button" onclick="closeLeavePanel()">Cancel</button>
     </div>
     <div id="leaveMessage" class="leave-message" role="status" aria-live="polite"></div>
   </section>
@@ -502,7 +502,7 @@ const API_URL = province === 'dhiqar'
     const query = new URLSearchParams({ action, ...params, callback: callbackName });
     const timeout = setTimeout(function () {
       cleanup();
-      onError('انتهت مهلة الاتصال. حاول مرة أخرى.');
+      onError('Connection timed out. Please try again.');
     }, 15000);
 
     function cleanup() {
@@ -518,7 +518,7 @@ const API_URL = province === 'dhiqar'
 
     script.onerror = function () {
       cleanup();
-      onError('تعذر الاتصال بخدمة الإجازات.');
+      onError('Unable to connect to the leave service.');
     };
 
     script.src = API_URL + '?' + query.toString();
@@ -538,17 +538,17 @@ const API_URL = province === 'dhiqar'
 
   function loadLeaveEmployees() {
     const select = document.getElementById('leaveEmployee');
-    select.innerHTML = '<option value="">جارٍ تحميل الموظفين...</option>';
+    select.innerHTML = '<option value="">Loading employees...</option>';
 
     leaveJsonp('employees', {}, function (result) {
       if (!result || result.ok !== true || !Array.isArray(result.employees)) {
-        select.innerHTML = '<option value="">تعذر تحميل الموظفين</option>';
+        select.innerHTML = '<option value="">Unable to load employees</option>';
         document.getElementById('leaveMessage').textContent =
-          result && result.message ? result.message : 'تعذر جلب قائمة الموظفين.';
+          result && result.message ? result.message : 'Unable to load the employee list.';
         return;
       }
 
-      select.innerHTML = '<option value="">اختر الموظف</option>';
+      select.innerHTML = '<option value="">Select an employee</option>';
       result.employees.forEach(function (employee) {
         const option = document.createElement('option');
         option.value = employee.id;
@@ -557,7 +557,7 @@ const API_URL = province === 'dhiqar'
       });
       leaveEmployeesLoaded = true;
     }, function (message) {
-      select.innerHTML = '<option value="">تعذر تحميل الموظفين</option>';
+      select.innerHTML = '<option value="">Unable to load employees</option>';
       document.getElementById('leaveMessage').textContent = message;
     });
   }
@@ -572,32 +572,32 @@ const API_URL = province === 'dhiqar'
     const submitButton = document.getElementById('leaveSubmitButton');
 
     if (!employeeID || !startDate || !endDate) {
-      message.textContent = 'يرجى اختيار الموظف وتحديد تاريخ البداية والنهاية.';
+      message.textContent = 'Please select an employee and choose the start and end dates.';
       return;
     }
 
     if (endDate < startDate) {
-      message.textContent = 'تاريخ نهاية الإجازة يجب ألا يسبق تاريخ بدايتها.';
+      message.textContent = 'The leave end date cannot be earlier than the start date.';
       return;
     }
 
     leaveRequestInProgress = true;
     submitButton.disabled = true;
-    message.textContent = 'جارٍ تسجيل الإجازة...';
+    message.textContent = 'Submitting leave...';
 
     leaveJsonp('leave', { employeeID, startDate, endDate }, function (result) {
       leaveRequestInProgress = false;
       submitButton.disabled = false;
 
       if (result && result.ok === true) {
-        message.textContent = result.message || 'تم تسجيل الإجازة بنجاح.';
+        message.textContent = result.message || 'Leave registered successfully.';
         document.getElementById('leaveEmployee').value = '';
         document.getElementById('leaveStartDate').value = '';
         document.getElementById('leaveEndDate').value = '';
       } else {
         message.textContent = result && result.message
           ? result.message
-          : 'لم يتم تسجيل الإجازة.';
+          : 'Leave could not be registered.';
       }
     }, function (errorMessage) {
       leaveRequestInProgress = false;
