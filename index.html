@@ -116,32 +116,23 @@
       box-shadow: 0 5px 16px rgba(18,91,44,.07);
       overflow: visible;
     }
-    /* Keep html5-qrcode's native video sizing; forced 100% heights can hide the preview. */
+    /* Let html5-qrcode manage its own video, canvas and scan-region dimensions. */
     #reader {
       position: relative;
+      display: block;
       width: 100%;
-      min-height: 250px;
-      padding: 8px;
+      min-height: 300px;
+      padding: 0;
       border: 0;
       border-radius: 12px;
       overflow: hidden;
-      background: #f3f8f4;
-    }
-    #reader > div {
-      width: 100% !important;
-      min-height: 0 !important;
-      padding: 0 !important;
-      border: 0 !important;
+      background: #eef5ef;
     }
     #reader video {
       display: block;
-      width: 100% !important;
-      max-width: 100% !important;
-      height: auto !important;
-      object-fit: contain !important;
+      max-width: 100%;
       border-radius: 10px;
     }
-    #reader img { display: none !important; }
     #startButton {
       width: min(100%, 292px);
       min-height: 50px;
